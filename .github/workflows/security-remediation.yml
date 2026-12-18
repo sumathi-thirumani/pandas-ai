@@ -18,6 +18,12 @@ on:
           - All
           - python
           - npm/yarn/pnpm
+          - nuget
+      severities:
+        description: Severities (comma-separated)
+        required: false
+        default: 'critical,high,moderate,low'
+        type: string
       artifact_output:
         description: Export remediation artifacts
         required: false
@@ -37,11 +43,6 @@ on:
         type: boolean
       llm_grouping_enabled:
         description: 'LLM: Grouping'
-        required: false
-        default: true
-        type: boolean
-      llm_verification_advice_enabled:
-        description: 'LLM: Verification'
         required: false
         default: true
         type: boolean
@@ -85,11 +86,11 @@ jobs:
     with:
       base_branch: ${{ inputs.base_branch }}
       ecosystem: ${{ inputs.ecosystem }}
+      severities: ${{ inputs.severities }}
       artifact_output: ${{ inputs.artifact_output }}
       dry_run: ${{ inputs.dry_run }}
       llm_enabled: ${{ inputs.llm_enabled }}
       llm_grouping_enabled: ${{ inputs.llm_enabled && inputs.llm_grouping_enabled }}
-      llm_verification_advice_enabled: ${{ inputs.llm_enabled && inputs.llm_verification_advice_enabled }}
-      python_version: ${{ inputs.python_version }}
-      node_version: ${{ inputs.node_version }}
-      dotnet_version: ${{ inputs.dotnet_version }}
+      python_version: ${{ (inputs.ecosystem == 'All' || inputs.ecosystem == 'python') && inputs.python_version || '' }}
+      node_version: ${{ (inputs.ecosystem == 'All' || inputs.ecosystem == 'npm/yarn/pnpm') && inputs.node_version || '' }}
+      dotnet_version: ${{ (inputs.ecosystem == 'All' || inputs.ecosystem == 'nuget') && inputs.dotnet_version || '' }}
